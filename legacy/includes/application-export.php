@@ -15,7 +15,11 @@ declare(strict_types=1);
 | A blank value means the applicant was not asked or did not answer.
 */
 
-require_once __DIR__ . '/application-forms.php';
+// Custom application forms are optional: without that module only the
+// standard columns are read.
+if (is_file(__DIR__ . '/application-forms.php')) {
+    require_once __DIR__ . '/application-forms.php';
+}
 
 if (!function_exists('apx_profiles')) {
     /**
@@ -47,7 +51,7 @@ if (!function_exists('apx_profiles')) {
         $stmt->execute();
         $res = $stmt->get_result();
 
-        $form = apf_load_form($conn, $opportunityId);
+        $form = function_exists('apf_load_form') ? apf_load_form($conn, $opportunityId) : null;
         $questions = $form['questions'] ?? [];
 
         $profiles = [];
@@ -150,7 +154,7 @@ if (!function_exists('apx_profiles')) {
     function apx_form_answers(string $json, array $questions): array
     {
         $data = $json !== '' ? json_decode($json, true) : null;
-        if (!is_array($data)) {
+        if (!is_array($data) || !function_exists('apf_answer_text')) {
             return [];
         }
 
