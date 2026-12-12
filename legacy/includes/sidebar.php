@@ -30,6 +30,7 @@ $menu_items = [];
 if (isset($conn) && $conn instanceof mysqli) {
     require_once __DIR__ . '/menu-defaults.php';
     ims_ensure_default_menu_items($conn);
+    ims_apply_menu_label_renames($conn);
 
     // Event attendance reminders when cron is not scheduled (throttled, runs after the page is sent).
     require_once __DIR__ . '/event-reminders.php';

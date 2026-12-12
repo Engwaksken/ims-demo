@@ -20,7 +20,7 @@ if (!function_exists('ims_default_menu_items')) {
         return [
             'appointments' => ['icon' => 'fa-handshake', 'label' => 'Appointments', 'category' => 'Operations', 'sort_order' => 16],
             'it-support' => ['icon' => 'fa-screwdriver-wrench', 'label' => 'IT Support', 'category' => 'Operations', 'sort_order' => 17],
-            'my-hr' => ['icon' => 'fa-id-card-clip', 'label' => 'My HR', 'category' => 'People', 'sort_order' => 32],
+            'my-hr' => ['icon' => 'fa-id-card-clip', 'label' => 'My HR Docs', 'category' => 'People', 'sort_order' => 32],
             // 'roles': granted only to these roles instead of every staff role.
             'hr-operations' => ['icon' => 'fa-people-roof', 'label' => 'HR Operations', 'category' => 'People', 'sort_order' => 30, 'roles' => ['Administrator', 'HR']],
             'recruitment' => ['icon' => 'fa-user-check', 'label' => 'Recruitment', 'category' => 'People', 'sort_order' => 31, 'roles' => ['Administrator', 'HR']],
@@ -124,5 +124,79 @@ if (!function_exists('ims_default_menu_roles')) {
         }
 
         return $roles;
+    }
+}
+
+/*
+| Sidebar entries renamed after they were first added. Each key is applied
+| once (recorded in menu_relocations_applied), so a label or icon changed
+| later in Menu Management is kept.
+*/
+if (!function_exists('ims_menu_label_renames')) {
+    function ims_menu_label_renames(): array
+    {
+        return [
+            'label:my-hr@2026-12-12' => ['my-hr', 'My HR Docs'],
+        ];
+    }
+}
+
+if (!function_exists('ims_apply_menu_label_renames')) {
+    function ims_apply_menu_label_renames(mysqli $conn): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        $renames = ims_menu_label_renames();
+        if (!$renames) {
+            return;
+        }
+        try {
+            $conn->query(
+                'CREATE TABLE IF NOT EXISTS menu_relocations_applied (
+                    relocation_key VARCHAR(191) NOT NULL PRIMARY KEY,
+                    applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+            );
+            $keys = array_keys($renames);
+            $marks = implode(',', array_fill(0, count($keys), '?'));
+            $stmt = $conn->prepare("SELECT relocation_key FROM menu_relocations_applied WHERE relocation_key IN ($marks)");
+            if (!$stmt) {
+                return;
+            }
+            $stmt->bind_param(str_repeat('s', count($keys)), ...$keys);
+            $stmt->execute();
+            $applied = [];
+            foreach ($stmt->get_result()->fetch_all(MYSQLI_NUM) as [$key]) {
+                $applied[(string)$key] = true;
+            }
+            $stmt->close();
+
+            $pending = array_diff_key($renames, $applied);
+            if (!$pending) {
+                return;
+            }
+            $rename = $conn->prepare('UPDATE menu_items SET label = COALESCE(?, label), icon = COALESCE(?, icon) WHERE page IN (?, ?)');
+            $mark = $conn->prepare('INSERT IGNORE INTO menu_relocations_applied (relocation_key) VALUES (?)');
+            if (!$rename || !$mark) {
+                return;
+            }
+            foreach ($pending as $key => $change) {
+                [$page, $label] = $change;
+                $icon = $change[2] ?? null;
+                $withExtension = $page . '.php';
+                $rename->bind_param('ssss', $label, $icon, $page, $withExtension);
+                $rename->execute();
+                $mark->bind_param('s', $key);
+                $mark->execute();
+            }
+            $rename->close();
+            $mark->close();
+        } catch (Throwable $e) {
+            error_log('ims_apply_menu_label_renames: ' . $e->getMessage());
+        }
     }
 }
