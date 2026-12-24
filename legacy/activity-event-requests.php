@@ -3,6 +3,7 @@ declare(strict_types=1);
 $page_title = 'Activity/Event Requests';
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/currency.php';
+require_once __DIR__ . '/includes/budget-lines.php';
 check_login();
 $earlyRole = (string)($_SESSION['role_name'] ?? $_SESSION['role'] ?? '');
 if (($_GET['budget_template'] ?? '') === '1') {
@@ -151,27 +152,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $signature=$readSignature();
             [$stage]=$stages[$request['status']]; $next=['Supervisor Review'=>'Finance Review','Finance Review'=>'Director Approval','Director Approval'=>'Approved'];
             $status=$decision==='Approved'?$next[$request['status']]:$decision;
+            bva_ensure_schema($conn);   // before the transaction: DDL would commit it
             $conn->begin_transaction();
             $budgetOk=true;
             if ($request['status']==='Finance Review' && $decision==='Approved') {
                 $budgetYear=(int)substr((string)$request['start_date'],0,4);
-                $budgetStmt=$conn->prepare('SELECT allocated_amount,currency FROM project_program_budget_lines WHERE entity_type=? AND entity_id=? AND activity_name=? AND fiscal_year=? FOR UPDATE');
+                $budgetStmt=$conn->prepare('SELECT budget_line_id,currency FROM project_program_budget_lines WHERE entity_type=? AND entity_id=? AND activity_name=? AND fiscal_year=? FOR UPDATE');
                 $budgetStmt->bind_param('sisi',$request['entity_type'],$request['entity_id'],$request['activity_name'],$budgetYear);
                 $budgetStmt->execute(); $budgetLine=$budgetStmt->get_result()->fetch_assoc(); $budgetStmt->close();
-                $committed=0.0;
+                $available=0.0;
                 // UGX requests are converted into a USD budget line (and back) at the System Settings rate.
                 $fxRate=ims_usd_ugx_rate($conn);
                 $requestInLine=$budgetLine?ims_convert_amount((float)$request['requested_amount'],(string)$request['currency'],(string)$budgetLine['currency'],$fxRate):null;
                 if ($budgetLine && $requestInLine!==null && preg_match('/^[A-Z]{3,10}$/',strtoupper((string)$budgetLine['currency']))) {
                     $lineCurrency="'".strtoupper((string)$budgetLine['currency'])."'";
-                    $commitStmt=$conn->prepare("SELECT COALESCE(SUM(".ims_fx_sql('requested_amount','currency',$lineCurrency,$fxRate)."),0) committed FROM activity_event_requests WHERE entity_type=? AND entity_id=? AND activity_name=? AND YEAR(start_date)=? AND status IN ('Director Approval','Approved') AND request_id<>?");
+                    // Remaining budget after expenses, LPOs and approved requests, less other requests waiting for the Director.
+                    $commitStmt=$conn->prepare("SELECT COALESCE(SUM(".ims_fx_sql('requested_amount','currency',$lineCurrency,$fxRate)."),0) committed FROM activity_event_requests WHERE entity_type=? AND entity_id=? AND activity_name=? AND YEAR(start_date)=? AND status='Director Approval' AND request_id<>?");
                     $commitStmt->bind_param('sisii',$request['entity_type'],$request['entity_id'],$request['activity_name'],$budgetYear,$id);
-                    $commitStmt->execute(); $committed=(float)($commitStmt->get_result()->fetch_assoc()['committed']??0); $commitStmt->close();
+                    $commitStmt->execute(); $waiting=(float)($commitStmt->get_result()->fetch_assoc()['committed']??0); $commitStmt->close();
+                    $available=(float)(bva_compute($conn)['lines'][(int)$budgetLine['budget_line_id']]['remaining']??0)-$waiting;
                 }
-                if (!$budgetLine || $requestInLine===null || $committed+$requestInLine>(float)($budgetLine['allocated_amount']??0)) {
+                if (!$budgetLine || $requestInLine===null || round($requestInLine,2)>round($available,2)) {
                     $conn->rollback();
                     $budgetOk=false;
-                    $notice=!$budgetLine?'No finance budget line exists for this project/program activity and year.':($requestInLine===null?'Request currency cannot be converted to the activity budget currency (only UGX and USD are converted).':'Insufficient available budget. Increase the approved allocation or return the request.');
+                    $notice=!$budgetLine?'No finance budget line exists for this project/program activity and year.':($requestInLine===null?'Request currency cannot be converted to the activity budget currency (only UGX and USD are converted).':'Insufficient available budget: '.$budgetLine['currency'].' '.number_format(max(0,$available),2).' is left. Revise the budget or return the request.');
                 }
             }
             if (!$budgetOk) { /* finance budget check stopped the approval */ }

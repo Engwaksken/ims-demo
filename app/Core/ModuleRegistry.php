@@ -17,6 +17,8 @@ final class ModuleRegistry
         'activity-process.php' => 'activity-process.php',
         'activity-event-requests' => 'activity-event-requests.php',
         'activity-event-requests.php' => 'activity-event-requests.php',
+        'budget-vs-actual' => 'budget-vs-actual.php',
+        'budget-vs-actual.php' => 'budget-vs-actual.php',
         'finance-reports' => 'finance-reports.php',
         'finance-reports.php' => 'finance-reports.php',
         'manage-project-program-budgets' => 'manage-project-program-budgets.php',

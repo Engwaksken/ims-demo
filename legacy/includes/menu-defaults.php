@@ -21,6 +21,7 @@ if (!function_exists('ims_default_menu_items')) {
             'appointments' => ['icon' => 'fa-handshake', 'label' => 'Appointments', 'category' => 'Operations', 'sort_order' => 16],
             'it-support' => ['icon' => 'fa-screwdriver-wrench', 'label' => 'IT Support', 'category' => 'Operations', 'sort_order' => 17],
             'my-hr' => ['icon' => 'fa-id-card-clip', 'label' => 'My HR Docs', 'category' => 'People', 'sort_order' => 32],
+            'budget-vs-actual' => ['icon' => 'fa-scale-balanced', 'label' => 'Budget vs Actual', 'category' => 'Finance', 'sort_order' => 6, 'roles' => ['Administrator', 'Finance', 'Accountant', 'Executive Director']],
             // 'roles': granted only to these roles instead of every staff role.
             'hr-operations' => ['icon' => 'fa-people-roof', 'label' => 'HR Operations', 'category' => 'People', 'sort_order' => 30, 'roles' => ['Administrator', 'HR']],
             'recruitment' => ['icon' => 'fa-user-check', 'label' => 'Recruitment', 'category' => 'People', 'sort_order' => 31, 'roles' => ['Administrator', 'HR']],
