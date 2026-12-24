@@ -186,12 +186,12 @@ $total_apps = array_sum(array_map(fn($o) => (int)$o['total_applications'], $oppo
                 <p>Create your first opportunity or change the filters.</p>
             </div>
         <?php else: ?>
-            <div class="opp-list">
+            <div class="opp-list"<?= sd_list('opportunity') ?>>
             <?php foreach($opportunities as $i => $opp):
                 $status = (string)($opp['status'] ?? 'Draft');
                 $badgeMap = ['Published'=>'badge-available','Draft'=>'badge-pending','Closed'=>'badge-returned','Completed'=>'badge-purple'];
             ?>
-                <div class="opp-card" style="animation-delay:<?= $i*50 ?>ms">
+                <div<?= sd_row('opportunity', $opp) ?> class="opp-card" style="animation-delay:<?= $i*50 ?>ms">
                     <div class="opp-card-head">
                         <div class="opp-card-title-row"><div class="opp-card-title" title="<?= h($opp['opportunity_title']) ?>"><?= h($opp['opportunity_title']) ?><?php if(!empty($opp['is_featured'])): ?> <span class="badge badge-pending"><i class="fas fa-star" aria-hidden="true"></i> Featured</span><?php endif; ?></div></div>
                         <span class="badge <?= $badgeMap[$status] ?? 'badge-returned' ?>"><?= h($status) ?></span>
