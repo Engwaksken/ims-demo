@@ -404,15 +404,7 @@ $query = http_build_query(array_filter(['entity' => $entity, 'year' => $year ?: 
 $page_title = 'Budget vs Actual';
 require_once __DIR__ . '/includes/header.php';
 
-/** One summary figure in the site's standard stat card. */
-function evs_stat_card(string $icon, string $tone, string $label, $value, string $sub = '', string $unit = ''): string
-{
-    $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
-    return '<div class="stat-card"><div class="stat-icon bg-' . $e($tone) . '"><i class="fas ' . $e($icon) . '" aria-hidden="true"></i></div>'
-        . '<div class="stat-info"><span class="stat-label">' . $e($label) . '</span><span class="stat-value">'
-        . ($unit !== '' ? '<span class="stat-unit">' . $e($unit) . '</span> ' : '') . $e($value)
-        . ($sub !== '' ? '<span class="stat-sub">' . $e($sub) . '</span>' : '') . '</span></div></div>';
-}
+require_once __DIR__ . '/includes/stat-card.php';   // evs_stat_card()
 ?>
 <style>
 .bva .form-hint,.bva .cell-muted{font-size:12px;color:var(--ink-400)}

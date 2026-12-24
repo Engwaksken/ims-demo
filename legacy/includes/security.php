@@ -948,6 +948,9 @@ if (!function_exists('ims_sensitive_setting_keys')) {
             'smtp_pass',
             'smtp_password',
             'backup_google_service_account_json',
+            'qbo_client_secret',
+            'qbo_access_token',
+            'qbo_refresh_token',
         ];
     }
 }
