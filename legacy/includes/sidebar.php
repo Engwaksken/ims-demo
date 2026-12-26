@@ -36,6 +36,10 @@ if (isset($conn) && $conn instanceof mysqli) {
     // Event attendance reminders when cron is not scheduled (throttled, runs after the page is sent).
     require_once __DIR__ . '/event-reminders.php';
     evr_dispatch_lazily();
+
+    // Alert about new or changed program files, the same way.
+    require_once __DIR__ . '/file-watch-lazy.php';
+    fw_check_lazily();
 }
 
 try {
