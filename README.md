@@ -31,7 +31,8 @@ emails and PDF/print views.
    `0 8 * * * php /path/to/legacy/cron/hub-member-reminders.php`
 8. Cron that alerts administrators about new, changed or removed PHP files (Settings > Security):
    `0,30 * * * * php /path/to/legacy/cron/file-watch.php`
-   Without it the check runs hourly while people use the system. The first check trusts the files
+   Without it the check runs hourly while people use the system, but only on PHP-FPM or LiteSpeed
+   servers. The first check trusts the files
    it finds. When updating, run the command once before and, after, once with `--accept`.
 
 ## Notes
