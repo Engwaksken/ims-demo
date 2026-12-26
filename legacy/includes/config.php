@@ -614,7 +614,7 @@ if (!function_exists('check_login')) {
 
         try {
             $db = db_connect();
-            $stmt = $db->prepare('SELECT is_active, role FROM users WHERE user_id = ? LIMIT 1');
+            $stmt = $db->prepare('SELECT is_active, role, password_hash FROM users WHERE user_id = ? LIMIT 1');
             if (!$stmt) {
                 return; // schema/DB problem: don't lock everyone out
             }
@@ -628,7 +628,12 @@ if (!function_exists('check_login')) {
             return;
         }
 
-        if (!$account || (int)$account['is_active'] !== 1) {
+        // A changed password signs out every other session, including a stolen one.
+        $passwordMark = hash('sha256', (string)($account['password_hash'] ?? ''));
+        $passwordChanged = isset($_SESSION['password_mark'])
+            && !hash_equals((string)$_SESSION['password_mark'], $passwordMark);
+
+        if (!$account || (int)$account['is_active'] !== 1 || $passwordChanged) {
             $_SESSION = [];
             session_regenerate_id(true);
             header('Location: ' . login_url());
@@ -641,6 +646,7 @@ if (!function_exists('check_login')) {
             ims_set_session_role($db, $dbRole);
         }
 
+        $_SESSION['password_mark'] = $passwordMark;
         $_SESSION['account_checked_at'] = time();
     }
 }

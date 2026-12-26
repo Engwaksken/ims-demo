@@ -121,7 +121,7 @@ if (isset($_POST['add_participant'])) {
         
         log_action($_SESSION['user_id'], 'Add Participant', 'participants', $new_beneficiary_id, "Added Participant: $first_name $last_name");
     } else {
-        send_notification($_SESSION['user_id'], 'Error adding participant: ' . $conn->error, 'danger');
+        send_notification($_SESSION['user_id'], 'Error adding participant: ' . ims_db_error($conn->error), 'danger');
     }
     
     $redirect = $context_return_project ? "../participants?project=$context_return_project" : ($context_return_program ? "../participants?program=$context_return_program" : "../participants");
@@ -177,7 +177,7 @@ if (isset($_POST['edit_beneficiary'])) {
         log_action($_SESSION['user_id'], 'Edit Participant', 'participants', $beneficiary_id, "Updated participant: $first_name $last_name");
         send_notification($_SESSION['user_id'], 'Participant updated successfully', 'success');
     } else {
-        send_notification($_SESSION['user_id'], 'Error updating participant: ' . $conn->error, 'danger');
+        send_notification($_SESSION['user_id'], 'Error updating participant: ' . ims_db_error($conn->error), 'danger');
     }
     
     // Check if should redirect to details page
@@ -439,7 +439,7 @@ if (isset($_POST['delete_beneficiary']) && ims_allowed('participants.delete', ['
             log_action($_SESSION['user_id'], 'Delete Participant', 'participants', $beneficiary_id, "Deleted Participant: $beneficiary_name");
             send_notification($_SESSION['user_id'], 'Participant deleted successfully', 'success');
         } else {
-            send_notification($_SESSION['user_id'], 'Error deleting participant: ' . $conn->error, 'danger');
+            send_notification($_SESSION['user_id'], 'Error deleting participant: ' . ims_db_error($conn->error), 'danger');
         }
     }
     

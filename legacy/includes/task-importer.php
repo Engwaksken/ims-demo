@@ -395,7 +395,7 @@ if (!function_exists('task_import_monday_spreadsheet')) {
 
         $weekdayNumbers = ['mon'=>1,'monday'=>1,'tue'=>2,'tues'=>2,'tuesday'=>2,'wed'=>3,'wednesday'=>3,'thu'=>4,'thur'=>4,'thurs'=>4,'thursday'=>4,'fri'=>5,'friday'=>5,'sat'=>6,'saturday'=>6,'sun'=>7,'sunday'=>7];
         $insert = $conn->prepare('INSERT INTO employee_tasks (title,details,assigned_to,created_by,kpi_source,kpi_id,kra_id,task_frequency,task_date,task_due_at,status,is_recurring,recurrence_days,recurrence_end_date,reminder_at,reminder_time) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-        if (!$insert) throw new RuntimeException('Could not prepare the task import: ' . $conn->error);
+        if (!$insert) throw new RuntimeException('Could not prepare the task import: ' . ims_db_error($conn->error));
 
         $today = new DateTimeImmutable('today');
         $assignedNotifications = [];

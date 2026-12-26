@@ -52,7 +52,7 @@ if (isset($_POST['add_project'])) {
         log_action($_SESSION['user_id'], 'Add Project', 'projects', $new_project_id, "Added project: $project_name");
         send_notification($_SESSION['user_id'], 'Project added successfully', 'success');
     } else {
-        send_notification($_SESSION['user_id'], 'Error adding project: ' . $conn->error, 'danger');
+        send_notification($_SESSION['user_id'], 'Error adding project: ' . ims_db_error($conn->error), 'danger');
     }
     
     header("Location: ../projects");
@@ -107,7 +107,7 @@ if (isset($_POST['edit_project'])) {
         log_action($_SESSION['user_id'], 'Edit Project', 'projects', $project_id, "Updated project: $project_name");
         send_notification($_SESSION['user_id'], 'Project updated successfully', 'success');
     } else {
-        send_notification($_SESSION['user_id'], 'Error updating project: ' . $conn->error, 'danger');
+        send_notification($_SESSION['user_id'], 'Error updating project: ' . ims_db_error($conn->error), 'danger');
     }
     
     header("Location: ../projects");
@@ -136,7 +136,7 @@ if (isset($_POST['delete_project']) && ims_allowed('projects.delete', ['Administ
             log_action($_SESSION['user_id'], 'Delete Project', 'projects', $project_id, "Deleted project: $project_name");
             send_notification($_SESSION['user_id'], 'Project deleted successfully', 'success');
         } else {
-            send_notification($_SESSION['user_id'], 'Error deleting project: ' . $conn->error, 'danger');
+            send_notification($_SESSION['user_id'], 'Error deleting project: ' . ims_db_error($conn->error), 'danger');
         }
     }
     

@@ -152,7 +152,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'create') {
         $_SESSION['success'] = "Booking request submitted successfully! You will be notified once approved.";
         header("Location: ../my-bookings");
     } else {
-        $_SESSION['error'] = "Error creating booking: " . $conn->error;
+        $_SESSION['error'] = "Error creating booking: " . ims_db_error($conn->error);
         header("Location: ../book-space");
     }
     
@@ -231,7 +231,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'approve') {
         
         $_SESSION['success'] = "Booking approved successfully!";
     } else {
-        $_SESSION['error'] = "Error approving booking: " . $conn->error;
+        $_SESSION['error'] = "Error approving booking: " . ims_db_error($conn->error);
     }
     
     header("Location: ../manage-bookings");
@@ -303,7 +303,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'reject') {
         
         $_SESSION['success'] = "Booking rejected. Member has been notified.";
     } else {
-        $_SESSION['error'] = "Error rejecting booking: " . $conn->error;
+        $_SESSION['error'] = "Error rejecting booking: " . ims_db_error($conn->error);
     }
     
     header("Location: ../manage-bookings");
@@ -389,7 +389,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'cancel') {
         
         $_SESSION['success'] = "Booking cancelled successfully.";
     } else {
-        $_SESSION['error'] = "Error cancelling booking: " . $conn->error;
+        $_SESSION['error'] = "Error cancelling booking: " . ims_db_error($conn->error);
     }
     
     header("Location: ../my-bookings");
@@ -455,7 +455,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'admin_cancel') {
         
         $_SESSION['success'] = "Booking cancelled. Member has been notified.";
     } else {
-        $_SESSION['error'] = "Error cancelling booking: " . $conn->error;
+        $_SESSION['error'] = "Error cancelling booking: " . ims_db_error($conn->error);
     }
     
     header("Location: ../manage-bookings");
@@ -561,7 +561,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'reschedule') {
         
         $_SESSION['success'] = "Booking rescheduled successfully! It is now pending approval.";
     } else {
-        $_SESSION['error'] = "Error rescheduling booking: " . $conn->error;
+        $_SESSION['error'] = "Error rescheduling booking: " . ims_db_error($conn->error);
     }
     
     header("Location: ../view-booking?id=$booking_id");
@@ -624,7 +624,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'mark_complete') {
         
         $_SESSION['success'] = "Booking marked as completed.";
     } else {
-        $_SESSION['error'] = "Error updating booking: " . $conn->error;
+        $_SESSION['error'] = "Error updating booking: " . ims_db_error($conn->error);
     }
     
     header("Location: ../manage-bookings");

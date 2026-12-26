@@ -455,7 +455,7 @@ function pageRange(int $cur, int $total): array {
                     </div>
                     <div class="form-group full">
                         <label class="form-label">Password <sup style="color:var(--red-fg)">*</sup></label>
-                        <input type="password" name="password" class="form-control" required minlength="6">
+                        <input type="password" name="password" class="form-control" required minlength="8">
                         <span class="form-hint">Minimum 6 characters</span>
                     </div>
                     <div class="form-group full">
@@ -521,7 +521,7 @@ function pageRange(int $cur, int $total): array {
                     </div>
                     <div class="form-group full">
                         <label class="form-label">New Password</label>
-                        <input type="password" name="password" class="form-control" minlength="6">
+                        <input type="password" name="password" class="form-control" minlength="8">
                         <span class="form-hint">Leave blank to keep the current password</span>
                     </div>
                     <div class="form-group full">

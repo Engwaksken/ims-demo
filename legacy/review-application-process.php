@@ -197,7 +197,7 @@ switch ($action) {
                 overall_score, comments, recommendation
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
-        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
 
         $stmt->bind_param(
             "iissddddss",
@@ -214,7 +214,7 @@ switch ($action) {
         );
 
         if (!$stmt->execute()) {
-            $err = $stmt->error;
+            $err = ims_db_error($stmt->error);
             $stmt->close();
             failTo("view-application?id={$application_id}", "Error submitting review: " . $err);
         }
@@ -294,7 +294,7 @@ switch ($action) {
             SET status = ?, reviewed_by = ?, reviewed_at = NOW()
             WHERE application_id = ?
         ");
-        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
 
         $stmt->bind_param("sii", $new_status, $user_id, $application_id);
 
@@ -305,7 +305,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Application status changed to {$new_status} successfully!" . appstatus_mail_summary());
         }
 
-        $err = $stmt->error;
+        $err = ims_db_error($stmt->error);
         $stmt->close();
         failTo("view-application?id={$application_id}", "Error changing status: " . $err);
     }
@@ -339,7 +339,7 @@ switch ($action) {
                 reviewed_at = NOW()
             WHERE application_id = ?
         ");
-        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
 
         $stmt->bind_param("sssii", $new_status, $rejection_reason, $rejection_reason, $user_id, $application_id);
 
@@ -353,7 +353,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Application rejected successfully." . appstatus_mail_summary());
         }
 
-        $err = $stmt->error;
+        $err = ims_db_error($stmt->error);
         $stmt->close();
         failTo("view-application?id={$application_id}", "Error rejecting application: " . $err);
     }
@@ -379,7 +379,7 @@ switch ($action) {
                 reviewed_at = NOW()
             WHERE application_id = ?
         ");
-        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
 
         $stmt->bind_param("sii", $new_status, $user_id, $application_id);
 
@@ -392,7 +392,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Application accepted successfully!" . appstatus_mail_summary());
         }
 
-        $err = $stmt->error;
+        $err = ims_db_error($stmt->error);
         $stmt->close();
         failTo("view-application?id={$application_id}", "Error accepting application: " . $err);
     }
@@ -411,7 +411,7 @@ switch ($action) {
             SET reviewer_notes = ?, reviewed_by = ?
             WHERE application_id = ?
         ");
-        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
 
         $stmt->bind_param("sii", $reviewer_notes, $user_id, $application_id);
 
@@ -421,7 +421,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Reviewer notes updated successfully!");
         }
 
-        $err = $stmt->error;
+        $err = ims_db_error($stmt->error);
         $stmt->close();
         failTo("view-application?id={$application_id}", "Error updating notes: " . $err);
     }
@@ -437,7 +437,7 @@ switch ($action) {
         }
 
         $stmt = $conn->prepare("SELECT review_id, reviewer_id FROM application_reviews WHERE review_id = ? LIMIT 1");
-        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$stmt) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
         $stmt->bind_param("i", $review_id);
         $stmt->execute();
         $res = $stmt->get_result();
@@ -451,7 +451,7 @@ switch ($action) {
         }
 
         $del = $conn->prepare("DELETE FROM application_reviews WHERE review_id = ?");
-        if (!$del) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$del) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
         $del->bind_param("i", $review_id);
 
         if ($del->execute()) {
@@ -460,7 +460,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Review deleted successfully!");
         }
 
-        $err = $del->error;
+        $err = ims_db_error($del->error);
         $del->close();
         failTo("view-application?id={$application_id}", "Error deleting review: " . $err);
     }
@@ -488,7 +488,7 @@ switch ($action) {
         $types = str_repeat('i', count($ids));
 
         $sel = $conn->prepare("SELECT application_id, startup_name, status FROM applications WHERE application_id IN ($placeholders)");
-        if (!$sel) failTo($redirectBack, "SQL error: " . $conn->error);
+        if (!$sel) failTo($redirectBack, "SQL error: " . ims_db_error($conn->error));
         $sel->bind_param($types, ...$ids);
         $sel->execute();
         $res = $sel->get_result();
@@ -503,7 +503,7 @@ switch ($action) {
             SET status = ?, reviewed_by = ?, reviewed_at = NOW()
             WHERE application_id IN ($placeholders)
         ");
-        if (!$up) failTo($redirectBack, "SQL error: " . $conn->error);
+        if (!$up) failTo($redirectBack, "SQL error: " . ims_db_error($conn->error));
 
         // bind: s i + ids...
         $bindTypes = "si" . $types;
@@ -522,7 +522,7 @@ switch ($action) {
             okTo($redirectBack, "{$count} application(s) status changed to {$new_status} successfully!" . appstatus_mail_summary());
         }
 
-        $err = $up->error;
+        $err = ims_db_error($up->error);
         $up->close();
         failTo($redirectBack, "Error changing status: " . $err);
     }
@@ -652,7 +652,7 @@ switch ($action) {
         if ($reviewer_to_assign <= 0) failTo("view-application?id={$application_id}", "Invalid reviewer.");
 
         $st = $conn->prepare("SELECT user_id, full_name FROM users WHERE user_id = ? LIMIT 1");
-        if (!$st) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$st) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
         $st->bind_param("i", $reviewer_to_assign);
         $st->execute();
         $res = $st->get_result();
@@ -662,7 +662,7 @@ switch ($action) {
         if (!$reviewer) failTo("view-application?id={$application_id}", "Reviewer not found.");
 
         $up = $conn->prepare("UPDATE applications SET reviewed_by = ? WHERE application_id = ?");
-        if (!$up) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$up) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
         $up->bind_param("ii", $reviewer_to_assign, $application_id);
 
         if ($up->execute()) {
@@ -671,7 +671,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Reviewer assigned successfully!");
         }
 
-        $err = $up->error;
+        $err = ims_db_error($up->error);
         $up->close();
         failTo("view-application?id={$application_id}", "Error assigning reviewer: " . $err);
     }
@@ -689,7 +689,7 @@ switch ($action) {
         $reason = sanitize_input($_POST['reason'] ?? 'Withdrawn');
 
         $up = $conn->prepare("UPDATE applications SET status = ? WHERE application_id = ?");
-        if (!$up) failTo("view-application?id={$application_id}", "SQL error: " . $conn->error);
+        if (!$up) failTo("view-application?id={$application_id}", "SQL error: " . ims_db_error($conn->error));
         $up->bind_param("si", $new_status, $application_id);
 
         if ($up->execute()) {
@@ -699,7 +699,7 @@ switch ($action) {
             okTo("view-application?id={$application_id}", "Application withdrawn successfully.");
         }
 
-        $err = $up->error;
+        $err = ims_db_error($up->error);
         $up->close();
         failTo("view-application?id={$application_id}", "Error withdrawing application: " . $err);
     }

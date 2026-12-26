@@ -52,7 +52,7 @@ if (isset($_POST['add_program'])) {
         log_action($_SESSION['user_id'], 'Add program', 'programs', $new_id, "Added program: $program_name");
         send_notification($_SESSION['user_id'], 'program added successfully', 'success');
     } else {
-        send_notification($_SESSION['user_id'], 'Error adding program: ' . $conn->error, 'danger');
+        send_notification($_SESSION['user_id'], 'Error adding program: ' . ims_db_error($conn->error), 'danger');
     }
     
     header("Location: ../programs");
@@ -107,7 +107,7 @@ if (isset($_POST['edit_program'])) {
         log_action($_SESSION['user_id'], 'Edit program', 'programs', $id, "Updated program: $program_name");
         send_notification($_SESSION['user_id'], 'program updated successfully', 'success');
     } else {
-        send_notification($_SESSION['user_id'], 'Error updating program: ' . $conn->error, 'danger');
+        send_notification($_SESSION['user_id'], 'Error updating program: ' . ims_db_error($conn->error), 'danger');
     }
     
     header("Location: ../programs");
@@ -136,7 +136,7 @@ if (isset($_POST['delete_program']) && ims_allowed('programs.delete', ['Administ
             log_action($_SESSION['user_id'], 'Delete program', 'programs', $id, "Deleted program: $program_name");
             send_notification($_SESSION['user_id'], 'program deleted successfully', 'success');
         } else {
-            send_notification($_SESSION['user_id'], 'Error deleting program: ' . $conn->error, 'danger');
+            send_notification($_SESSION['user_id'], 'Error deleting program: ' . ims_db_error($conn->error), 'danger');
         }
     }
     

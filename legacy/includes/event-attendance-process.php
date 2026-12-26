@@ -282,7 +282,7 @@ if (isset($_POST['bulk_mark_selected_attended']) || isset($_POST['bulk_mark_all_
         log_action($_SESSION['user_id'] ?? 0, 'Bulk Mark Attended', 'event_registrations', $event_id, "Marked {$affected} attendee(s) as Attended for {$attendance_date}");
         send_notification($_SESSION['user_id'] ?? 0, "{$affected} attendee(s) marked as attended.", 'success');
     } else {
-        send_notification($_SESSION['user_id'] ?? 0, 'Error updating attendance: ' . $stmt->error, 'danger');
+        send_notification($_SESSION['user_id'] ?? 0, 'Error updating attendance: ' . ims_db_error($stmt->error), 'danger');
     }
     $stmt->close();
     redirect_attendance($event_id, $attendance_date);
@@ -322,7 +322,7 @@ if (isset($_POST['add_attendee'])) {
         log_action($_SESSION['user_id'] ?? 0, 'Add Attendee', 'event_registrations', $new_id, "Added attendee to event {$event_id} on {$attendance_date}");
         send_notification($_SESSION['user_id'] ?? 0, 'Attendee added successfully.', 'success');
     } else {
-        send_notification($_SESSION['user_id'] ?? 0, 'Error adding attendee: ' . $stmt->error, 'danger');
+        send_notification($_SESSION['user_id'] ?? 0, 'Error adding attendee: ' . ims_db_error($stmt->error), 'danger');
     }
     $stmt->close();
     redirect_attendance($event_id, $attendance_date);
@@ -415,7 +415,7 @@ if (isset($_POST['update_status'])) {
         log_action($_SESSION['user_id'] ?? 0, 'Update Attendance', 'event_registrations', $registration_id, "Updated attendance status to {$registration_status} for {$attendance_date}");
         send_notification($_SESSION['user_id'] ?? 0, 'Attendance status updated successfully.', 'success');
     } else {
-        send_notification($_SESSION['user_id'] ?? 0, 'Error updating status: ' . $stmt->error, 'danger');
+        send_notification($_SESSION['user_id'] ?? 0, 'Error updating status: ' . ims_db_error($stmt->error), 'danger');
     }
     $stmt->close();
     redirect_attendance($event_id, $attendance_date);
@@ -531,7 +531,7 @@ if (isset($_GET['delete']) && ims_allowed('event_attendance.delete', ['Administr
         log_action($_SESSION['user_id'] ?? 0, 'Delete Attendee', 'event_registrations', $registration_id, "Deleted attendee {$attendee_name} from event {$event_id} on {$attendance_date}");
         send_notification($_SESSION['user_id'] ?? 0, 'Attendee deleted successfully.', 'success');
     } else {
-        send_notification($_SESSION['user_id'] ?? 0, 'Error deleting attendee: ' . $stmt->error, 'danger');
+        send_notification($_SESSION['user_id'] ?? 0, 'Error deleting attendee: ' . ims_db_error($stmt->error), 'danger');
     }
     $stmt->close();
     redirect_attendance($event_id, $attendance_date);

@@ -159,13 +159,13 @@ if (isset($_POST['add_user'])) {
         redirect_users('Please select a valid role.', 'danger');
     }
 
-    if (strlen($password) < 6) {
-        redirect_users('Password must be at least 6 characters.', 'danger');
+    if (strlen($password) < 8) {
+        redirect_users('Password must be at least 8 characters.', 'danger');
     }
 
     $checkUsername = $conn->prepare("SELECT user_id FROM users WHERE username = ? LIMIT 1");
     if (!$checkUsername) {
-        redirect_users('Error preparing username check: ' . $conn->error, 'danger');
+        redirect_users('Error preparing username check: ' . ims_db_error($conn->error), 'danger');
     }
     $checkUsername->bind_param('s', $username);
     $checkUsername->execute();
@@ -178,7 +178,7 @@ if (isset($_POST['add_user'])) {
 
     $checkEmail = $conn->prepare("SELECT user_id FROM users WHERE email = ? LIMIT 1");
     if (!$checkEmail) {
-        redirect_users('Error preparing email check: ' . $conn->error, 'danger');
+        redirect_users('Error preparing email check: ' . ims_db_error($conn->error), 'danger');
     }
     $checkEmail->bind_param('s', $email);
     $checkEmail->execute();
@@ -204,7 +204,7 @@ if (isset($_POST['add_user'])) {
     ");
 
     if (!$stmt) {
-        redirect_users('Error preparing user insert: ' . $conn->error, 'danger');
+        redirect_users('Error preparing user insert: ' . ims_db_error($conn->error), 'danger');
     }
 
     $stmt->bind_param(
@@ -219,7 +219,7 @@ if (isset($_POST['add_user'])) {
     );
 
     if (!$stmt->execute()) {
-        $error = $stmt->error ?: $conn->error;
+        $error = ims_db_error($stmt->error ?: $conn->error);
         $stmt->close();
         redirect_users('Error adding user: ' . $error, 'danger');
     }
@@ -288,7 +288,7 @@ if (isset($_POST['edit_user'])) {
 
     $checkUsername = $conn->prepare("SELECT user_id FROM users WHERE username = ? AND user_id != ? LIMIT 1");
     if (!$checkUsername) {
-        redirect_users('Error preparing username check: ' . $conn->error, 'danger', "../users?edit={$user_id}");
+        redirect_users('Error preparing username check: ' . ims_db_error($conn->error), 'danger', "../users?edit={$user_id}");
     }
     $checkUsername->bind_param('si', $username, $user_id);
     $checkUsername->execute();
@@ -301,7 +301,7 @@ if (isset($_POST['edit_user'])) {
 
     $checkEmail = $conn->prepare("SELECT user_id FROM users WHERE email = ? AND user_id != ? LIMIT 1");
     if (!$checkEmail) {
-        redirect_users('Error preparing email check: ' . $conn->error, 'danger', "../users?edit={$user_id}");
+        redirect_users('Error preparing email check: ' . ims_db_error($conn->error), 'danger', "../users?edit={$user_id}");
     }
     $checkEmail->bind_param('si', $email, $user_id);
     $checkEmail->execute();
@@ -313,8 +313,8 @@ if (isset($_POST['edit_user'])) {
     $checkEmail->close();
 
     if ($password !== '') {
-        if (strlen($password) < 6) {
-            redirect_users('Password must be at least 6 characters.', 'danger', "../users?edit={$user_id}");
+        if (strlen($password) < 8) {
+            redirect_users('Password must be at least 8 characters.', 'danger', "../users?edit={$user_id}");
         }
 
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
@@ -326,7 +326,7 @@ if (isset($_POST['edit_user'])) {
         ");
 
         if (!$stmt) {
-            redirect_users('Error preparing user update: ' . $conn->error, 'danger', "../users?edit={$user_id}");
+            redirect_users('Error preparing user update: ' . ims_db_error($conn->error), 'danger', "../users?edit={$user_id}");
         }
 
         $stmt->bind_param(
@@ -348,7 +348,7 @@ if (isset($_POST['edit_user'])) {
         ");
 
         if (!$stmt) {
-            redirect_users('Error preparing user update: ' . $conn->error, 'danger', "../users?edit={$user_id}");
+            redirect_users('Error preparing user update: ' . ims_db_error($conn->error), 'danger', "../users?edit={$user_id}");
         }
 
         $stmt->bind_param(
@@ -364,7 +364,7 @@ if (isset($_POST['edit_user'])) {
     }
 
     if (!$stmt->execute()) {
-        $error = $stmt->error ?: $conn->error;
+        $error = ims_db_error($stmt->error ?: $conn->error);
         $stmt->close();
         redirect_users('Error updating user: ' . $error, 'danger', "../users?edit={$user_id}");
     }
@@ -416,7 +416,7 @@ if (isset($_POST['delete_user'])) {
     $userStmt = $conn->prepare("SELECT username FROM users WHERE user_id = ? LIMIT 1");
     $deleteStmt = $conn->prepare("DELETE FROM users WHERE user_id = ? LIMIT 1");
     if (!$userStmt || !$deleteStmt) {
-        redirect_users('Error preparing delete: ' . $conn->error, 'danger');
+        redirect_users('Error preparing delete: ' . ims_db_error($conn->error), 'danger');
     }
 
     $userId = 0;

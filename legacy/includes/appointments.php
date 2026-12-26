@@ -369,7 +369,7 @@ if (!function_exists('appt_sync_status')) {
              WHERE appointment_id = ? AND status IN ('Pending','Accepted')"
         );
         if (!$stmt) {
-            throw new RuntimeException($conn->error);
+            throw new RuntimeException(ims_db_error($conn->error));
         }
         // responded_at first: MySQL applies SET assignments left to right.
         $stmt->bind_param('sssi', $status, $now, $status, $appointmentId);
@@ -668,7 +668,7 @@ if (!function_exists('appt_release_overlaps')) {
                AND NOT (a.status = 'Accepted' AND p.response = 'Accepted')"
         );
         if (!$stmt) {
-            throw new RuntimeException($conn->error);
+            throw new RuntimeException(ims_db_error($conn->error));
         }
         $params = [...$userIds, $appointmentId, $end, $start];
         $stmt->bind_param(str_repeat('i', count($userIds)) . 'iss', ...$params);
@@ -687,7 +687,7 @@ if (!function_exists('appt_release_overlaps')) {
              WHERE appointment_id = ? AND user_id = ?"
         );
         if (!$decline) {
-            throw new RuntimeException($conn->error);
+            throw new RuntimeException(ims_db_error($conn->error));
         }
         $affected = [];
         foreach ($rows as $row) {
@@ -796,7 +796,7 @@ if (!function_exists('appt_create')) {
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('iiisssssis', $requesterId, $firstInvitee, $requesterId, $title, $agendaValue, $locationValue, $start, $end, $remind, $remindAt);
             $stmt->execute();
@@ -810,7 +810,7 @@ if (!function_exists('appt_create')) {
                  VALUES (?, ?, 1, 'Accepted', ?, ?, ?)"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('iisis', $id, $requesterId, $now, $remind, $remindAt);
             $stmt->execute();
@@ -821,7 +821,7 @@ if (!function_exists('appt_create')) {
                  VALUES (?, ?, 0, 'Pending')"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             foreach ($requested as $inviteeId) {
                 $stmt->bind_param('ii', $id, $inviteeId);
@@ -918,7 +918,7 @@ if (!function_exists('appt_accept')) {
                  WHERE appointment_id = ? AND user_id = ? AND response = 'Pending'"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('sisii', $now, $remind, $remindAt, $appointmentId, $userId);
             $stmt->execute();
@@ -986,7 +986,7 @@ if (!function_exists('appt_decline')) {
                    AND a.revision = ? AND a.status IN ('Pending','Accepted')"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('ssiii', $noteValue, $now, $appointmentId, $userId, $revision);
             $stmt->execute();
@@ -1081,7 +1081,7 @@ if (!function_exists('appt_reschedule')) {
                  WHERE appointment_id = ? AND status = ? AND revision = ?"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('ssisisi', $start, $end, $userId, $noteValue, $appointmentId, $status, $revision);
             $stmt->execute();
@@ -1100,7 +1100,7 @@ if (!function_exists('appt_reschedule')) {
                  WHERE appointment_id = ? AND user_id <> ?"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('ii', $appointmentId, $userId);
             $stmt->execute();
@@ -1113,7 +1113,7 @@ if (!function_exists('appt_reschedule')) {
                  WHERE appointment_id = ? AND user_id = ?"
             );
             if (!$stmt) {
-                throw new RuntimeException($conn->error);
+                throw new RuntimeException(ims_db_error($conn->error));
             }
             $stmt->bind_param('ssii', $now, $remindAt, $appointmentId, $userId);
             $stmt->execute();
@@ -1192,7 +1192,7 @@ if (!function_exists('appt_cancel')) {
                      WHERE appointment_id = ? AND status = ?"
                 );
                 if (!$stmt) {
-                    throw new RuntimeException($conn->error);
+                    throw new RuntimeException(ims_db_error($conn->error));
                 }
                 $stmt->bind_param('isis', $userId, $noteValue, $appointmentId, $status);
             } else {
@@ -1202,7 +1202,7 @@ if (!function_exists('appt_cancel')) {
                      WHERE appointment_id = ? AND user_id = ? AND response = 'Accepted'"
                 );
                 if (!$stmt) {
-                    throw new RuntimeException($conn->error);
+                    throw new RuntimeException(ims_db_error($conn->error));
                 }
                 $stmt->bind_param('ssii', $noteValue, $now, $appointmentId, $userId);
             }

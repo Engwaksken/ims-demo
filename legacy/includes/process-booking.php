@@ -23,7 +23,7 @@ function run_query_or_fail($conn, $sql, $redirect, $context = 'Database query') 
     $result = $conn->query($sql);
     if ($result === false) {
         error_log("$context failed: {$conn->error} | SQL: $sql");
-        $_SESSION['error'] = "$context failed: " . $conn->error;
+        $_SESSION['error'] = "$context failed: " . ims_db_error($conn->error);
         header("Location: $redirect");
         exit();
     }
@@ -295,7 +295,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'create_booking') {
         header("Location: ../my-bookings");
     } else {
         error_log("Booking insert failed: " . $conn->error . " | SQL: $insert_query");
-        $_SESSION['error'] = "Error creating booking: " . $conn->error;
+        $_SESSION['error'] = "Error creating booking: " . ims_db_error($conn->error);
         header("Location: $return_to");
     }
     exit();
@@ -527,7 +527,7 @@ if (isset($_POST['action']) && $_POST['action'] == 'update_booking') {
         header("Location: $return_to");
     } else {
         error_log("Booking #$booking_id: update failed: " . $conn->error);
-        $_SESSION['error'] = "Error updating booking: " . $conn->error;
+        $_SESSION['error'] = "Error updating booking: " . ims_db_error($conn->error);
         header("Location: $return_to");
     }
     exit();
@@ -648,7 +648,7 @@ if (isset($_GET['cancel_booking'])) {
         $_SESSION['success'] = "Booking cancelled successfully.";
     } else {
         error_log("Booking #$booking_id: cancellation update failed: " . $conn->error);
-        $_SESSION['error'] = "Error cancelling booking: " . $conn->error;
+        $_SESSION['error'] = "Error cancelling booking: " . ims_db_error($conn->error);
     }
 
     header("Location: ../my-bookings");
@@ -812,7 +812,7 @@ if (isset($_POST['reschedule_booking'])) {
         $_SESSION['success'] = "Booking rescheduled successfully. Waiting for confirmation.";
     } else {
         error_log("Booking #$booking_id: reschedule update failed: " . $conn->error);
-        $_SESSION['error'] = "Error rescheduling booking: " . $conn->error;
+        $_SESSION['error'] = "Error rescheduling booking: " . ims_db_error($conn->error);
     }
 
     header("Location: ../my-bookings");

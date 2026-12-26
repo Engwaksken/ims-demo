@@ -45,7 +45,7 @@ if (!function_exists('apx_profiles')) {
             'SELECT `' . implode('`, `', $columns) . '` FROM applications WHERE opportunity_id = ?'
         );
         if (!$stmt) {
-            throw new RuntimeException('Could not load the applicant profiles: ' . $conn->error);
+            throw new RuntimeException('Could not load the applicant profiles: ' . ims_db_error($conn->error));
         }
         $stmt->bind_param('i', $opportunityId);
         $stmt->execute();

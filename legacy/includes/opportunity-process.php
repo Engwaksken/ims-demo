@@ -359,7 +359,7 @@ if (in_array($action, ['create', 'update'], true)) {
         if (!$stmt) {
             flash_redirect(
                 'error',
-                'Database prepare failed: ' . $conn->error,
+                'Database prepare failed: ' . ims_db_error($conn->error),
                 $back
             );
         }
@@ -392,7 +392,7 @@ if (in_array($action, ['create', 'update'], true)) {
         bind_statement_values($stmt, $createValues);
 
         if (!$stmt->execute()) {
-            $error = $stmt->error;
+            $error = ims_db_error($stmt->error);
             $stmt->close();
 
             flash_redirect(
@@ -455,7 +455,7 @@ if (in_array($action, ['create', 'update'], true)) {
     if (!$stmt) {
         flash_redirect(
             'error',
-            'Database prepare failed: ' . $conn->error,
+            'Database prepare failed: ' . ims_db_error($conn->error),
             $back
         );
     }
@@ -486,7 +486,7 @@ if (in_array($action, ['create', 'update'], true)) {
     bind_statement_values($stmt, $updateValues);
 
     if (!$stmt->execute()) {
-        $error = $stmt->error;
+        $error = ims_db_error($stmt->error);
         $stmt->close();
 
         flash_redirect(
