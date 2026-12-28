@@ -51,6 +51,8 @@ final class ModuleRegistry
         'includes/hub-internet-process.php' => 'includes/hub-internet-process.php',
         'hr-operations' => 'hr-operations.php',
         'hr-operations.php' => 'hr-operations.php',
+        'org-chart' => 'org-chart.php',
+        'org-chart.php' => 'org-chart.php',
         'interview-scorecard' => 'interview-scorecard.php',
         'interview-scorecard.php' => 'interview-scorecard.php',
         'office-file' => 'office-file.php',

@@ -1,6 +1,37 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Load a report's HTML with room for the logo that ims_brand_pdf() draws afterwards, so the
+ * logo sits above the title on every page. Use it instead of loadHtml() for a branded PDF.
+ *
+ * $top is the page's top margin in points; the logo ends 50pt from the top of the page.
+ */
+function ims_pdf_load(object $pdf, string $html, float $top = 60.0): void
+{
+    // The html rule covers reports whose own "* { margin: 0 }" would undo the page margin.
+    $css = '<style>@page { margin-top: ' . $top . 'pt; } html { margin-top: ' . $top . 'pt !important; }</style>';
+    $at = stripos($html, '</head>');
+    $pdf->loadHtml($at === false ? $css . $html : substr_replace($html, $css, $at, 0), 'UTF-8');
+
+    // Where the page text starts, and how its first line (the title) is aligned: the logo follows both.
+    $place = new stdClass();
+    $place->left = null;
+    $place->centred = null;
+    $GLOBALS['IMS_PDF_PLACE'] = [spl_object_id($pdf) => $place];
+    $pdf->setCallbacks([['event' => 'begin_frame', 'f' => static function ($frame) use ($place): void {
+        if ($place->centred !== null) {
+            return;
+        }
+        $node = $frame->get_node();
+        if ($node->nodeName === 'body' && $place->left === null) {
+            $place->left = (float)$frame->get_content_box()['x'];
+        } elseif ($node->nodeName === '#text' && trim((string)$node->nodeValue) !== '') {
+            $place->centred = $frame->get_style()->text_align === 'center';
+        }
+    }]]);
+}
+
 /** Apply the organisation logo and a subtle logo watermark to a rendered Dompdf document. */
 function ims_brand_pdf(object $pdf): void
 {
@@ -32,8 +63,13 @@ function ims_brand_pdf(object $pdf): void
         ? (float)$dimensions[0] / (float)$dimensions[1]
         : 3.0;
 
+    // After ims_pdf_load() the logo lines up with the title; otherwise it sits at the left.
+    $place = $GLOBALS['IMS_PDF_PLACE'][spl_object_id($pdf)] ?? null;
+    $logoLeft = $place !== null && $place->left !== null ? max(16.0, (float)$place->left) : 28.0;
+    $logoCentred = $place !== null && $place->centred === true;
+
     $canvas = $pdf->getCanvas();
-    $canvas->page_script(static function ($pageNumber, $pageCount, $canvas) use ($logo, $aspectRatio): void {
+    $canvas->page_script(static function ($pageNumber, $pageCount, $canvas) use ($logo, $aspectRatio, $logoLeft, $logoCentred): void {
         $pageWidth = $canvas->get_width();
         $pageHeight = $canvas->get_height();
         $watermarkWidth = min(320.0, 170.0 * $aspectRatio);
@@ -48,7 +84,7 @@ function ims_brand_pdf(object $pdf): void
             $canvas->set_opacity(1.0);
 
             // A compact header mark is repeated on every page.
-            $canvas->image($logo, 28, 16, $headerWidth, $headerHeight, 'normal');
+            $canvas->image($logo, $logoCentred ? ($pageWidth - $headerWidth) / 2 : $logoLeft, 16, $headerWidth, $headerHeight, 'normal');
         } catch (\Throwable $error) {
             // An unavailable image extension must not make an otherwise valid report fail.
             error_log('PDF logo could not be embedded: ' . $error->getMessage());

@@ -24,6 +24,7 @@ if (!function_exists('ims_default_menu_items')) {
             'budget-vs-actual' => ['icon' => 'fa-scale-balanced', 'label' => 'Budget vs Actual', 'category' => 'Finance', 'sort_order' => 6, 'roles' => ['Administrator', 'Finance', 'Accountant', 'Executive Director']],
             'quickbooks' => ['icon' => 'fa-file-invoice-dollar', 'label' => 'QuickBooks', 'category' => 'Finance', 'sort_order' => 31, 'roles' => ['Administrator', 'Finance', 'Accountant']],
             // 'roles': granted only to these roles instead of every staff role.
+            'org-chart' => ['icon' => 'fa-sitemap', 'label' => 'Org Chart', 'category' => 'People', 'sort_order' => 29, 'roles' => array_values(array_diff(IMS_STAFF_ROLES, ['Reviewer']))],
             'hr-operations' => ['icon' => 'fa-people-roof', 'label' => 'HR Operations', 'category' => 'People', 'sort_order' => 30, 'roles' => ['Administrator', 'HR']],
             'recruitment' => ['icon' => 'fa-user-check', 'label' => 'Recruitment', 'category' => 'People', 'sort_order' => 31, 'roles' => ['Administrator', 'HR']],
         ];
